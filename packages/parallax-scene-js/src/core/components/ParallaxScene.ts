@@ -340,7 +340,7 @@ export class ParallaxScene extends ParallaxSceneBase
 	 * @param sceneWidth - Width of the scene in pixels.
 	 * @param sceneHeight - Height of the scene in pixels.
 	 */
-	resize( sceneWidth: number, sceneHeight: number )
+	override resize( sceneWidth: number, sceneHeight: number )
 	{
 		// Get scale attribute in InterleavedAttributes
 		const scaleAttribute = this.attributes.find( attribute => attribute.name === "scale" )!;

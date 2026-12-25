@@ -1,5 +1,5 @@
 {
-	"extends": "@pronotron/config-ts/js-library.json",
+	"extends": "@pronotron/config-ts/library.json",
 	"compilerOptions": {
 		"stripInternal": true
 	},
