@@ -11,24 +11,30 @@
 		"build:docs": "turbo docs --filter=@pronotron/docs",
 		"dev": "turbo dev",
 		"test": "turbo test --filter=./packages/*",
+		"test:coverage": "turbo test:coverage --filter=./packages/*",
+		"typecheck": "turbo typecheck --filter=./packages/*",
 		"test:watch": "turbo test:watch --filter=./packages/*",
 		"lint": "turbo lint --filter=./packages/*",
 		"clean": "turbo clean && rm -rf .turbo && rm -rf node_modules",
-		"format": "prettier --write \"**/*.{ts,tsx,md}\"",
 		"changeset": "changeset",
 		"version-packages": "changeset version",
 		"release": "turbo build --filter=./packages/* && changeset publish"
 	},
 	"devDependencies": {
 		"@changesets/cli": "^2.29.7",
-		"@types/node": "^20.19.25",
-		"turbo": "^2.6.1",
+		"@types/node": "^22",
+		"turbo": "^2.1.14",
 		"typescript": "^5.9.3"
 	},
 	"engines": {
-		"node": ">=18"
+		"node": ">=22"
 	},
-	"packageManager": "npm@10.2.4",
+	"devEngines": {
+		"packageManager": {
+			"name": "npm",
+			"version": "12.0.2"
+		}
+	},
 	"workspaces": [
 		"apps/*",
 		"packages/*"
