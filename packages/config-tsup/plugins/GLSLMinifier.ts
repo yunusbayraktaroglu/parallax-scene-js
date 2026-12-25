@@ -1,5 +1,6 @@
-import type { Plugin, BuildOptions, Loader } from 'esbuild';
 import fs from 'node:fs';
+
+import type { Plugin } from 'esbuild';
 
 /**
  * Basic GLSL Minifier mangler
@@ -20,6 +21,7 @@ export const glslMinifierPlugin: Plugin = {
      		let code = await fs.promises.readFile( args.path, 'utf8' );
 
      		let i = 0;
+
       		const letters = "abcdefghijklmnoprstuvwyz";
     		const data: any = {};
 
@@ -54,14 +56,15 @@ export const glslMinifierPlugin: Plugin = {
  * 
  * @returns Minified shader's source code
  * 
- * @see https://github.com/UstymUkhman/vite-plugin-glsl/blob/main/src/loadShader.js#L200
+ * @see https://github.com/UstymUkhman/vite-plugin-glsl/blob/main/src/loadShader.js#L235
  */
-function minifyShader( shader: string, newLine = false ): string
+export function minifyShader( shader: string, newLine = false )
 {
 	return shader.replace( /\\(?:\r\n|\n\r|\n|\r)|\/\*.*?\*\/|\/\/(?:\\(?:\r\n|\n\r|\n|\r)|[^\n\r])*/g, '' )
-		.split( /\n+/ ).reduce( ( result, line ) => {
-			
-			line = line.trim().replace( /\s{2,}|\t/, ' ' );
+
+		.split( /\n+/ ).reduce( ( result: string[], line: string ) => {
+
+			line = line.trim().replace( /\s{2,}|\t/g, ' ' );
 
 			if ( /@(vertex|fragment|compute)/.test( line ) || line.endsWith( 'return' ) ) line += ' ';
 
@@ -69,22 +72,26 @@ function minifyShader( shader: string, newLine = false ): string
 
 				newLine && result.push( '\n' );
 				result.push( line, '\n' );
-
 				newLine = false;
 
 			} else {
 
-				!line.startsWith( '{' ) && result.length && result[ result.length - 1 ].endsWith( 'else' ) && result.push( ' ' );
+				const prev = result.at( -1 ) ?? '';
 
-				result.push( 
-					line.replace( /\s*({|}|=|\*|,|\+|\/|>|<|&|\||\[|\]|\(|\)|\-|!|;)\s*/g, '$1' ) 
-				);
+				!line.startsWith( '{' ) && prev.endsWith( 'else' ) && result.push( ' ' );
+
+				/\w$/.test( prev ) && /^\w/.test( line ) && ! prev.endsWith( 'else' ) && result.push( ' ' );
+
+				line = line.replace( /([+-])\s+(?=\1)|(\/)\s+(?=\*)/g, '$1$2\0' )
+					.replace( /\s*({|}|=|,|\+|\-|\*|\/|<|>|&|\||\[|\]|\(|\)|!|;)\s*/g, '$1' )
+					.replace( /\0/g, ' ' );
+
+				result.push( line );
 
 				newLine = true;
-
 			}
 
 			return result;
 
-		}, [] as string[] ).join( '' ).replace( /\n+/g, '\n' );
-};
+		}, [] ).join( '' ).replace( /\n+/g, '\n' );
+}

@@ -1,5 +1,6 @@
 import { FileLoader } from './FileLoader';
-import { Loader, FileOption, AdvancedOnProgress, OnError } from '../core/Loader';
+import type { FileOption, AdvancedOnProgress, OnError } from '../core/Loader';
+import { Loader } from '../core/Loader';
 
 /**
  * An `ImageBitmap` provides an asynchronous and resource efficient pathway to prepare

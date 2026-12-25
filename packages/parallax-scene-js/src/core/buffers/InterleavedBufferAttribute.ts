@@ -1,4 +1,4 @@
-import { InterleavedBuffer } from "./InterleavedBuffer";
+import type { InterleavedBuffer } from "./InterleavedBuffer";
 import { BufferBase } from "./BufferBase";
 
 /**

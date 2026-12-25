@@ -1,16 +1,14 @@
-import "../globals.css";
+import "../styles/globals.css";
 
 import type { Metadata } from "next";
 
-import { PronotronPointerProvider } from "@/app/providers/PointerProvider";
-import { PronotronPointerDataProvider } from "@/app/providers/PointerDataProvider";
-import { PronotronParallaxManagerProvider } from "@/app/providers/ParallaxManagerProvider";
-import { ParallaxDebugProvider } from "@/app/providers/ParallaxDebugProvider";
-import { PronotronIOProvider } from "@/app/providers/PronotronIOProvider";
+import { PronotronParallaxManagerProvider } from "@/providers/ParallaxManagerProvider";
+import { ParallaxDebugProvider } from "@/providers/ParallaxDebugProvider";
 
-import { SiteSVG } from "@/app/components/SiteSVG";
-import { SiteHeader } from "@/app/components/SiteHeader";
-import { PointerView } from "@/app/components/CustomPointer";
+import { SiteSVG } from "@/components/SiteSVG";
+import { SiteHeader } from "@/components/SiteHeader";
+import { PointerView } from "@/components/PointerView";
+import { AppUpdater } from "@/components/AppUpdater";
 
 // Define the base URL for relative links (like OG images) to work correctly
 const BASE_URL = "https://yunusbayraktaroglu.github.io/parallax-scene-js";
@@ -62,32 +60,21 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode })
 {
-	/**
-	 * To be able create full sized, but empty layout,
-	 * we need to start add: `height: 100%` from <html>
-	 * 
-	 * @see https://getbootstrap.com/docs/5.3/examples/cover/
-	 */
 	return (
 		<html lang="en" className="h-full">
 			<body className="h-full">
 				<SiteSVG />
-				<PronotronIOProvider>
-					<ParallaxDebugProvider>
-				<SiteHeader />
+				<PointerView />
+				<AppUpdater />
 
-						<PronotronPointerProvider>
-							<PronotronPointerDataProvider>
-								<PointerView />
-									<PronotronParallaxManagerProvider>
-										<div id="content" className="w-full h-full">
-											{ children }
-										</div>
-									</PronotronParallaxManagerProvider>
-							</PronotronPointerDataProvider>
-						</PronotronPointerProvider>
-					</ParallaxDebugProvider>
-				</PronotronIOProvider>
+				<ParallaxDebugProvider>
+					<SiteHeader />
+					<PronotronParallaxManagerProvider>
+						<div id="content" className="w-full h-full">
+							{ children }
+						</div>
+					</PronotronParallaxManagerProvider>
+				</ParallaxDebugProvider>
 			</body>
 		</html>
 	);

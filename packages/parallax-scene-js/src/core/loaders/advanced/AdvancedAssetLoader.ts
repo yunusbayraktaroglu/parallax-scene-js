@@ -1,5 +1,5 @@
-import { type ImageDownloadResult } from "../../controllers/ResourceController";
-import { ParallaxSceneLayer } from "../../components/ParallaxScene";
+import type { ImageDownloadResult } from "../../controllers/ResourceController";
+import type { ParallaxSceneLayer } from "../../components/ParallaxScene";
 import { AdvancedBitmapLoader } from "./AdvancedBitmapLoader";
 
 /**
@@ -37,85 +37,78 @@ export class AdvancedAssetLoader
 	 */
 	async loadImagesAsync( images: LoadRequest[], onProgress?: ( percent: number ) => void ): Promise<ImageDownloadResult[]>
 	{
-		try {
-			// If at least one image includes sizeInBytes, assume manifest-based loading
-			const useManitest = images.some( image => image.sizeInBytes );
+		// If at least one image includes sizeInBytes, assume manifest-based loading
+		const useManitest = images.some( image => image.sizeInBytes );
 
-			// Maps each asset URL to its total expected size (bytes)
-			const totalSizeMap = new Map<string, number>();
+		// Maps each asset URL to its total expected size (bytes)
+		const totalSizeMap = new Map<string, number>();
 
-			// Maps each asset URL to its currently loaded byte count
-			const loadedSizeMap = new Map<string, number>();
+		// Maps each asset URL to its currently loaded byte count
+		const loadedSizeMap = new Map<string, number>();
 
-			// Initialize total expected load size
-			let totalLoadSize = useManitest ? this._calculateTotalLoadSize( images ) : 0;
-			let totalLoaded = 0;
-			let lastPercent = 0;
+		// Initialize total expected load size
+		let totalLoadSize = useManitest ? this._calculateTotalLoadSize( images ) : 0;
+		let totalLoaded = 0;
+		let lastPercent = 0;
 
+		/**
+		 * Updates overall loading progress whenever an asset reports progress.
+		 */
+		const updateProgress = ( url: string, { loaded, total }: ProgressEvent ) =>
+		{
 			/**
-			 * Updates overall loading progress whenever an asset reports progress.
+			 * Add total size when the first bytes are received (non-manifest mode only).
+			 * 
+			 * @todo
+			 * Move this logic into loader's onLoadStart() event.
 			 */
-			const updateProgress = ( url: string, { loaded, total }: ProgressEvent ) =>
-			{
-				/**
-				 * Add total size when the first bytes are received (non-manifest mode only).
-				 * 
-				 * @todo
-				 * Move this logic into loader's onLoadStart() event.
-				 */
-				if ( ! useManitest && ! loadedSizeMap.has( url ) ){
-					totalLoadSize += total;
-					totalSizeMap.set( url, total );
-				}
+			if ( ! useManitest && ! loadedSizeMap.has( url ) ){
+				totalLoadSize += total;
+				totalSizeMap.set( url, total );
+			}
 
-				const prevLoaded = loadedSizeMap.get( url ) || 0;
-				const delta = loaded - prevLoaded;
+			const prevLoaded = loadedSizeMap.get( url ) || 0;
+			const delta = loaded - prevLoaded;
 
-				totalLoaded += delta;
-				loadedSizeMap.set( url, loaded );
+			totalLoaded += delta;
+			loadedSizeMap.set( url, loaded );
 
-				const percent = Math.round( Math.min( ( totalLoaded / totalLoadSize ) * 100, 100 ) );
+			const percent = Math.round( Math.min( ( totalLoaded / totalLoadSize ) * 100, 100 ) );
 
-				if ( percent > lastPercent ){
-					lastPercent = percent;
-					onProgress?.( percent );
-				}
-			};
+			if ( percent > lastPercent ){
+				lastPercent = percent;
+				onProgress?.( percent );
+			}
+		};
 
-			/**
-			 * Handles errors during image download.
-			 * Decreases totalLoadSize to maintain accurate percentage calculation.
-			 */
-			const onError = ( image: LoadRequest ) =>
-			{
-				totalLoadSize -= ( image.sizeInBytes || totalSizeMap.get( image.url ) || 0 ); 
-			};
+		/**
+		 * Handles errors during image download.
+		 * Decreases totalLoadSize to maintain accurate percentage calculation.
+		 */
+		const onError = ( image: LoadRequest ) =>
+		{
+			totalLoadSize -= ( image.sizeInBytes || totalSizeMap.get( image.url ) || 0 ); 
+		};
 
-			// Create async download tasks for each image
-			const layerPromises = images.map( async ( image ) => 
-			{
-				const request = useManitest ? { url: image.url, sizeInBytes: image.sizeInBytes! } : image.url;
+		// Create async download tasks for each image
+		const layerPromises = images.map( async ( image ) => 
+		{
+			const request = useManitest ? { url: image.url, sizeInBytes: image.sizeInBytes! } : image.url;
 
-				return this._imageLoader.loadAsync( request, ( event: ProgressEvent<EventTarget> ) => {
-					updateProgress( image.url, event );
-				} )
-				.then( imageBitmap => {
-					return { url: image.url, file: imageBitmap }; 
-				} )
-				.catch( error => {
-					onError( image );
-					throw error;
-				} );
-
+			return this._imageLoader.loadAsync( request, ( event: ProgressEvent<EventTarget> ) => {
+				updateProgress( image.url, event );
+			} )
+			.then( imageBitmap => {
+				return { url: image.url, file: imageBitmap }; 
+			} )
+			.catch( error => {
+				onError( image );
+				throw error;
 			} );
 
-			return await Promise.all( layerPromises );
+		} );
 
-		} catch( error: any ){
-
-			throw error;
-
-		}
+		return await Promise.all( layerPromises );
 	}
 
 	/**

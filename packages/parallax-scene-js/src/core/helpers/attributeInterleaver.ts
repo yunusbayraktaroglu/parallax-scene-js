@@ -1,7 +1,7 @@
-import { BufferAttribute } from "../buffers/BufferAttribute";
+import type { BufferAttribute } from "../buffers/BufferAttribute";
 import { InterleavedBuffer } from "../buffers/InterleavedBuffer";
 import { InterleavedBufferAttribute } from "../buffers/InterleavedBufferAttribute";
-import { BufferGeometry } from "../geometries/BufferGeometry";
+import type { BufferGeometry } from "../geometries/BufferGeometry";
 
 /**
  * Interleaves given group of standard attributes

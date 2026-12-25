@@ -2,7 +2,7 @@
 
 import { useReducer, createContext, useContext } from "react";
 
-import { ParallaxSceneProps } from "@/app/components/ParallaxScene";
+import type { ParallaxSceneProps } from "@/components/ParallaxScene";
 
 type SceneDebugData = ParallaxSceneProps & {
 	isActive: boolean;

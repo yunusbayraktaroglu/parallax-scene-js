@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 
-import { usePointerContext } from "@/app/providers/PointerProvider";
-import { ParallaxSceneProps, ParallaxScene } from "./ParallaxScene";
+import { GLOBAL_ANIMATOR } from "../globals";
+
+import { type ParallaxSceneProps, ParallaxScene } from "./ParallaxScene";
 
 interface ParallaxSceneDelayedProps extends ParallaxSceneProps {
 	/**
@@ -14,18 +15,12 @@ interface ParallaxSceneDelayedProps extends ParallaxSceneProps {
 
 export function ParallaxSceneDelayed( { id, layers, controlType, delay }: ParallaxSceneDelayedProps )
 {
-	const { animatorRef } = usePointerContext();
-
 	const [ displayScene, setDisplayScene ] = useState( false );
 	const [ countdown, setCountDown ] = useState( delay );
 
 	useEffect( () => {
 
-		const animator = animatorRef.current;
-
-		if ( ! animator ) return;
-
-		animator.add( {
+		GLOBAL_ANIMATOR.add( {
 			id,
 			duration: delay,
 			autoPause: true,

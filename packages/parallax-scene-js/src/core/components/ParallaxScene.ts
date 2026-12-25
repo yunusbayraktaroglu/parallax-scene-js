@@ -1,15 +1,15 @@
-import { type RequireAtLeastOne, type RequireExactlyOne } from '@pronotron/utils';
-import { type AtlasResultWithNormalized } from '../packers/BaseTexturePacker';
+import type { RequireAtLeastOne, RequireExactlyOne } from '@pronotron/utils';
+import type { AtlasResultWithNormalized } from '../packers/BaseTexturePacker';
 
-import { BufferGeometry } from '../geometries/BufferGeometry';
+import type { BufferGeometry } from '../geometries/BufferGeometry';
 import { ParallaxGeometry } from '../geometries/ParallaxGeometry';
 import { mergeGeometries } from '../helpers/mergeGeometries';
 import { interleaveAttributes } from '../helpers/attributeInterleaver';
 
-import { BufferAttribute } from '../buffers/BufferAttribute';
+import type { BufferAttribute } from '../buffers/BufferAttribute';
 import { InterleavedBufferAttribute } from '../buffers/InterleavedBufferAttribute';
 
-import { Material } from './Material';
+import type { Material } from './Material';
 import { Rect } from './Rect';
 
 /**
@@ -340,7 +340,7 @@ export class ParallaxScene extends ParallaxSceneBase
 	 * @param sceneWidth - Width of the scene in pixels.
 	 * @param sceneHeight - Height of the scene in pixels.
 	 */
-	resize( sceneWidth: number, sceneHeight: number )
+	override resize( sceneWidth: number, sceneHeight: number )
 	{
 		// Get scale attribute in InterleavedAttributes
 		const scaleAttribute = this.attributes.find( attribute => attribute.name === "scale" )!;

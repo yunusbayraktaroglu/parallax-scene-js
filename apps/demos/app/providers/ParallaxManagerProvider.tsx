@@ -96,7 +96,7 @@ export function PronotronParallaxManagerProvider( { children }: { children: Reac
 				<canvas ref={ canvasRef } />
 			</div>
 			{ parallaxManager && (
-				<ParallaxManagerContext value={{ parallaxManager }}>
+				<ParallaxManagerContext value={ { parallaxManager } }>
 					{ children	}
 				</ParallaxManagerContext>
 			) }

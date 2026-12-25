@@ -1,8 +1,8 @@
 import { BufferBase } from "./BufferBase";
-import { type Usage, StaticDrawUsage, FloatType } from './constants';
+import { type Usage, StaticDrawUsage } from './constants';
 
 import { Vector2 } from '../math/Vector2';
-import { Matrix3 } from '../math/Matrix3';
+import type { Matrix3 } from '../math/Matrix3';
 
 const _vector2 = new Vector2();
 

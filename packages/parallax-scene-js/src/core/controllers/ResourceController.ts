@@ -1,11 +1,11 @@
-import { type TextureOptions, TextureHelper } from "./webgl/TextureHelpers";
+import type { TextureHelper } from "./webgl/TextureHelpers";
+import type { TextureOptions } from "./webgl/TextureHelpers";
 
-import { BinaryTreeTexturePacker } from "../packers/BinaryTreeTexturePacker";
-import { SkylineTexturePacker } from "../packers/SkylineTexturePacker";
-import { type MergeResult } from "../packers/BaseTexturePacker";
+import type { BinaryTreeTexturePacker } from "../packers/BinaryTreeTexturePacker";
+import type { SkylineTexturePacker } from "../packers/SkylineTexturePacker";
+import type { MergeResult } from "../packers/BaseTexturePacker";
 
 import { generateGroupHash } from "../helpers/hashCreator";
-import { isPremultipliedImage } from "../helpers/isPremultiplied";
 
 export type ImageMergeResult = MergeResult & {
 	/**
@@ -155,7 +155,7 @@ export class ResourceController
 
 		if ( mergedImage ) return mergedImage;
 
-		try {
+		{
 
 			const packerData = uniqueImageBitmaps.map( file => ( { id: file.url, source: file.file } ) );
 			
@@ -171,10 +171,6 @@ export class ResourceController
 			
 			return { image: mergedImage, data: finalPackResult, hash: HASH };
 
-		} catch( error ){
-
-			throw error;
-
 		}
 	}
 
@@ -186,7 +182,7 @@ export class ResourceController
 	 * 
 	 * @internal
 	 */
-	private _drawImageOnCanvas( image: ImageBitmap, settings?: CanvasRenderingContext2DSettings )
+	private _drawImageOnCanvas( image: ImageBitmap, _settings?: CanvasRenderingContext2DSettings )
 	{
 		this._texturePacker._displayImageBitmapOnScreen( image, { alpha: true } );
 	}

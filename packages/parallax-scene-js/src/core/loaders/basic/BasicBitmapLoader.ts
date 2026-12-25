@@ -1,4 +1,5 @@
-import { Loader, BasicOnProgress, OnError } from '../core/Loader';
+import type { BasicOnProgress, OnError } from '../core/Loader';
+import { Loader } from '../core/Loader';
 import { Cache } from '../core/Cache';
 
 const _errorMap = new WeakMap();
@@ -116,7 +117,13 @@ export class BasicBitmapLoader extends Loader<ImageBitmap>
 	 * @returns The cached resource.
 	 * @internal
 	 */
-	private _loadCached( cached: CachedResource, url: string, onLoad: ( image: ImageBitmap ) => void, onProgress: BasicOnProgress, onError: OnError ): CachedResource
+	private _loadCached( 
+		cached: CachedResource, 
+		url: string, 
+		onLoad: ( image: ImageBitmap ) => void, 
+		onProgress: BasicOnProgress, 
+		onError: OnError 
+	): CachedResource
 	{    
 		// Scenario A: Cache is a pending Promise
 		if ( cached instanceof Promise ){

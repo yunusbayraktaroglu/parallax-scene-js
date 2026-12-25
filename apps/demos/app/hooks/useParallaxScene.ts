@@ -3,25 +3,25 @@
 import { useRef, useEffect, useState, useLayoutEffect } from "react";
 import { ParallaxScene } from "@pronotron/parallax-scene-js";
 
-import { useParallaxManagerContext } from "@/app/providers/ParallaxManagerProvider";
-import { usePronotronIOContext } from "@/app/providers/PronotronIOProvider";
-import { useParallaxDebugProviderContext } from "@/app/providers/ParallaxDebugProvider";
+import { GLOBAL_IO_CONTROLLER } from "../globals";
 
-import { ParallaxSceneProps, SceneRect } from "@/app/components/ParallaxScene";
+import { useParallaxManagerContext } from "@/providers/ParallaxManagerProvider";
+import { useParallaxDebugProviderContext } from "@/providers/ParallaxDebugProvider";
+
+import { type ParallaxSceneProps, type SceneRect } from "@/components/ParallaxScene";
 
 // All the data should be assigned before to use that hook
 type UseParallaxSceneProps = Required<ParallaxSceneProps & {
 	sceneRef: React.RefObject<HTMLDivElement>;
 }>;
 
-export function useParallaxScene( { id, layers, controlType, controlRect, limitControl, sceneRef }: UseParallaxSceneProps )
+export function useParallaxScene( { sceneRef, id, layers, controlType, controlRect, limitControl }: UseParallaxSceneProps )
 {
 	// --- For debugging, delete in production ---
 	const { dispatch } = useParallaxDebugProviderContext();
 	// --- For debugging, delete in production ---
 
 	const { parallaxManager } = useParallaxManagerContext();
-	const { io } = usePronotronIOContext();
 
 	const [ scene, setScene ] = useState<ParallaxScene>();
 	const [ loaded, setLoaded ] = useState( 0 );
@@ -41,6 +41,7 @@ export function useParallaxScene( { id, layers, controlType, controlRect, limitC
 		sceneLoadRef.current = true;
 
 		const loadScene = async () => {
+
 			try {
 				
 				const PARALLAX_SCENE = await parallaxManager.initScene( { id, layers }, ( percent: number ) => {
@@ -49,19 +50,28 @@ export function useParallaxScene( { id, layers, controlType, controlRect, limitC
 				
 				setLoaded( 100 );
 
-				setTimeout(() => {
+				setTimeout( () => {
 					setScene( PARALLAX_SCENE );
 				}, 50 );
 
 				// --- For debugging, delete in production ---
 				dispatch( { 
 					type: "add",
-					payload: { id: PARALLAX_SCENE.id, layers, controlRect, controlType, limitControl, isActive: true } 
+					payload: { 
+						id: PARALLAX_SCENE.id, 
+						layers, 
+						controlRect, 
+						controlType, 
+						limitControl, 
+						isActive: true 
+					} 
 				} );
 				// --- For debugging, delete in production ---
 
 			} catch( error ){
+
 				throw error;
+				
 			}
 		};
 
@@ -101,7 +111,6 @@ export function useParallaxScene( { id, layers, controlType, controlRect, limitC
 					const width  = right - left;
 					const height = bottom - top;
 
-
 					setSceneRect( { left, top, bottom, width, height } );
 
 				} else {
@@ -110,19 +119,27 @@ export function useParallaxScene( { id, layers, controlType, controlRect, limitC
 					setSceneRect( { left: 0, top: 0, bottom: 0, width: window.innerWidth, height: window.innerHeight } );
 
 				}
+
 			} else {
+
 				// ControlRect is self
 				setSceneRect( { left, top, bottom, width, height } );
+
 			}
 
 			scene.setRect( { x: left, y: webglTop, w: width, h: height } );
 		};
 
-		const IONodeID = io.addNode({
+		const IONodeID = GLOBAL_IO_CONTROLLER.addNode( {
 			ref: sceneElement,
 			onRemoveNode: () => {
 				// --- For debugging, delete in production ---
-				dispatch( { type: "delete", payload: { id: scene.id } } );
+				dispatch( { 
+					type: "delete", 
+					payload: { 
+						id: scene.id 
+					} }
+				);
 				// parallaxManager.dispose( scene );
 				// --- For debugging, delete in production ---
 			},
@@ -130,13 +147,25 @@ export function useParallaxScene( { id, layers, controlType, controlRect, limitC
 				onEnter: () => {
 					scene.active = true;
 					// --- For debugging, delete in production ---
-					dispatch({ type: "change", payload: { id: scene.id, isActive: true } });
+					dispatch( { 
+						type: "change",
+						payload: { 
+							id: scene.id,
+							isActive: true
+						} 
+					} );
 					// --- For debugging, delete in production ---
 				},
 				onExit: () => {
 					scene.active = false;
 					// --- For debugging, delete in production ---
-					dispatch({ type: "change", payload: { id: scene.id, isActive: false } });
+					dispatch( {
+						type: "change",
+						payload: {
+							id: scene.id,
+							isActive: false
+						} 
+					} );
 					// --- For debugging, delete in production ---
 				},
 				onInViewport: () => {
@@ -151,17 +180,23 @@ export function useParallaxScene( { id, layers, controlType, controlRect, limitC
 				const end = bottom + window.scrollY;
 
 				return { start, end };
+				
 			},
-		});
+		} );
 
 		// Initial rect
 		modifySceneRect();
 		
 		return () => {
+
 			if ( IONodeID !== false ){
-				io.removeNode( sceneElement );
+
+				GLOBAL_IO_CONTROLLER.removeNode( sceneElement );
+
 			}
+
 			scene.active = false;
+
 		};
 
 	}, [ scene ] );

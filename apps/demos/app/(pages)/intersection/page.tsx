@@ -2,7 +2,7 @@
 
 import { type ParallaxSceneLayer } from "@pronotron/parallax-scene-js";
 
-import { ParallaxScene } from "@/app/components/ParallaxScene";
+import { ParallaxScene } from "@/components/ParallaxScene";
 
 const SCENE_01_LAYERS: ParallaxSceneLayer[] = [
 	{

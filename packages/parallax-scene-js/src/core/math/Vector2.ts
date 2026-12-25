@@ -1,5 +1,5 @@
-import { Matrix3 } from "./Matrix3";
-import { BufferAttribute } from "../buffers/BufferAttribute";
+import type { Matrix3 } from "./Matrix3";
+import type { BufferAttribute } from "../buffers/BufferAttribute";
 
 export class Vector2
 {

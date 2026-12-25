@@ -1,9 +1,10 @@
 "use client";
 
-import { createContext, useEffect, useContext, useMemo, useCallback } from 'react';
+import { useEffect, useCallback } from 'react';
 import { usePathname } from 'next/navigation'
-import { PronotronIOVerticalObserver } from "@pronotron/io";
 import { ResizeObserver as Polyfill } from '@juggle/resize-observer';
+
+import { GLOBAL_IO_CONTROLLER } from '../globals';
 
 /**
  * User device viewport data
@@ -15,31 +16,12 @@ type ViewportData = {
 };
 
 /**
- * IO CONTEXT
- */
-interface PronotronIOContextType {
-	io: PronotronIOVerticalObserver;
-};
-
-const PronotronIOContext = createContext<PronotronIOContextType>( null ! );
-
-export const usePronotronIOContext = () => {
-	const context = useContext( PronotronIOContext );
-	if ( ! context ){
-		throw new Error( "usePronotronIOContext must be used within a <PronotronIOProvider>" );
-	}
-	return context;
-};
-
-/**
  * Using a provider helps the initialization of the IO controller in a top component,
  * calculating viewport props at the end after registering all nodes to IO controller
  */
-export function PronotronIOProvider({ children }: { children: React.ReactNode })
+export function usePronotronIO()
 {
 	const pathname = usePathname();
-
-	const pronotronIO = useMemo(() => new PronotronIOVerticalObserver(), []);
 	
 	const getViewport = useCallback<() => ViewportData>(() => {
 		if ( window.visualViewport ){
@@ -54,13 +36,13 @@ export function PronotronIOProvider({ children }: { children: React.ReactNode })
 			offsetTop: 0,
 			scale: 1,
 		};
-	}, []);
+	}, [] );
 
-	const updateLayout = useCallback(( vp: ViewportData ) => {
-		pronotronIO.updateViewportLayout( vp.offsetTop, vp.offsetTop + vp.height );
-	}, []);
+	const updateLayout = useCallback( ( vp: ViewportData ) => {
+		GLOBAL_IO_CONTROLLER.updateViewportLayout( vp.offsetTop, vp.offsetTop + vp.height );
+	}, [] );
 
-	useEffect(() => {
+	useEffect( () => {
 		/**
 		 * - If a page directly accessed, it runs before general setup
 		 * - run handleScroll() for jumpy page starts
@@ -76,15 +58,17 @@ export function PronotronIOProvider({ children }: { children: React.ReactNode })
 		 * @important
 		 * React renders components child to parent
 		 */
-		window.scrollTo({ top: 0 });
+		window.scrollTo( { top: 0 } );
+
 		const vp = getViewport();
+		
 		updateLayout( vp );
-		pronotronIO.setLastScroll( 0 );
-		pronotronIO.handleScroll( window.scrollY );
+		GLOBAL_IO_CONTROLLER.setLastScroll( 0 );
+		GLOBAL_IO_CONTROLLER.handleScroll( window.scrollY );
 
-	}, [ pathname ]);
+	}, [ pathname ] );
 
-	useEffect(() => {
+	useEffect( () => {
 
 		/**
 		 * Needs table loop:
@@ -102,14 +86,14 @@ export function PronotronIOProvider({ children }: { children: React.ReactNode })
 			needsTick = true;
 		};
 		const scroll = () => {
-			pronotronIO.handleScroll( window.scrollY );
+			GLOBAL_IO_CONTROLLER.handleScroll( window.scrollY );
 			needsTick = false;
 		};
 		const layoutResize = () => {
 			const vp = getViewport();
 			updateLayout( vp );
 			// Resizing updates layout. Needs recalculate node bounds
-			pronotronIO.updatePositions( document.documentElement.scrollHeight );
+			GLOBAL_IO_CONTROLLER.updatePositions( document.documentElement.scrollHeight );
 			// Request a scroll handle
 			scrollTicker();
 		};
@@ -194,11 +178,4 @@ export function PronotronIOProvider({ children }: { children: React.ReactNode })
 		
 	}, [] );
 
-	return (
-		<PronotronIOContext value={{
-			io: pronotronIO
-		}}>
-			{ children }
-		</PronotronIOContext>
-	);
 }

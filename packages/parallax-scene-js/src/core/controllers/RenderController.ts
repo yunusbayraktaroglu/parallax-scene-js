@@ -1,11 +1,12 @@
-import { BufferHelper } from './webgl/BufferHelpers';
-import { ProgramHelper, type ProgramInfo } from './webgl/ProgramHelpers';
-import { AttributeHelper } from './webgl/AttributeHelpers';
-import { UniformsHelper, type Uniforms } from './webgl/UniformsHelpers';
+import type { BufferHelper } from './webgl/BufferHelpers';
+import type { ProgramHelper } from './webgl/ProgramHelpers';
+import type { ProgramInfo } from './webgl/ProgramHelpers';
+import type { AttributeHelper } from './webgl/AttributeHelpers';
+import type { UniformsHelper } from './webgl/UniformsHelpers';
+import type { Uniforms } from './webgl/UniformsHelpers';
 
-import { BufferAttribute } from '../buffers/BufferAttribute';
-import { ParallaxScene } from '../components/ParallaxScene';
-import { Rect } from '../components/Rect';
+import type { BufferAttribute } from '../buffers/BufferAttribute';
+import type { ParallaxScene } from '../components/ParallaxScene';
 
 /**
  * Global WebGL uniform references shared across all scenes.

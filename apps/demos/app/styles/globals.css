@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import  "./pointer.css";
 
 @tailwind base;
 @tailwind components;
@@ -55,8 +56,6 @@
     --fluid-9: calc(46px + (55 - 46) * ((100vw - 320px) / (1650 - 320)));
   }
 }
-
-
 
 /**
 	Create content width
@@ -136,31 +135,6 @@ body * {
 
 }
 
-/** 
-	Holding treshold might be smaller than IOS magnifier appear treshold, to following CSS disable magnifier
-*/
-.holding {
-    user-select: none !important; /* supported by Chrome and Opera */
-   -webkit-user-select: none !important; /* Safari */
-   -khtml-user-select: none !important; /* Konqueror HTML */
-   -moz-user-select: none !important; /* Firefox */
-   -ms-user-select: none !important; /* Internet Explorer/Edge */
-   -webkit-touch-callout: none !important;
-   -webkit-user-callout: none !important;
-   -webkit-user-drag: none !important;
-   -webkit-user-modify: none !important;
-   -webkit-highlight: none !important;
-   -webkit-text-size-adjust: none !important;
-}
-
-[data-holded] {
-}
-[data-holded="0"] {
-}
-[data-holded="1"] {
-	/* pointer-events: none; */
-}
-
 @layer components {
 
 	.container {
@@ -188,68 +162,6 @@ body * {
 		underline 
 		hover:no-underline
 	}
-
-	.pointer {
-		--cursor-size: max( 60px, calc( 100vw / 30 ) );
-		--cursor-half-size: calc( var( --cursor-size ) / 2 );
-		--scale: 1;
-		--transition-duration: 0.4s;
-		--background-color: transparent;
-		--border-color: white;
-		--animation: none;
-		background-color: transparent;
-		position: fixed;
-		left: 0;
-		top: 0;
-		transform: translate3d( calc( var( --x ) - var( --cursor-half-size ) ), calc( var( --y ) - var( --cursor-half-size ) ), 0 );
-		pointer-events: none;
-		touch-action: none;
-		user-select: none;
-		mix-blend-mode: difference;
-		z-index: 9999;
-	}
-
-	.pointer-inside {
-		animation: var( --animation );
-		background-color: var( --background-color );
-		border: 2px solid var( --border-color );
-		overflow: hidden;
-		border-radius: 50%;
-		height: var( --cursor-size );
-		width: var( --cursor-size );
-		transform: scale( var( --scale ) );
-		transition: transform var( --transition-duration ) cubic-bezier( 0.22, 1, 0.36, 1 );
-	}
-
-	.pointer[ data-state="MOVING" ] {
-		--scale: 1.25;
-	}
-
-	.pointer[ data-state="OUTSIDE" ] {
-		--scale: 0;
-	}
-
-	.pointer[ data-state="PENDING" ] {
-		--scale: 0.75;
-		--animation: pulse-bg 1.5s infinite;
-	}
-
-	.pointer[ data-state="HOLDING" ],
-	.pointer[ data-state="HOLD_DRAGGING" ] {
-		--background-color: rgba( 255, 0, 0, 1.0 );
-		--scale: 1.25;
-	}
-
-	.pointer[ data-state="HOLD_DRAGGING" ] {
-		--border-color: rgba( 255, 255, 255, 1.0 );
-	}
-
-	.pointer[ data-interactable="true" ] {
-		--animation: pulse-bg 1.5s infinite;
-		--transition-duration: 1s;
-	}
-
-
 }
 
 

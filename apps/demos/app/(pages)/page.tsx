@@ -1,8 +1,6 @@
-"use client";
-
 import { type ParallaxSceneLayer } from "@pronotron/parallax-scene-js";
 
-import { ParallaxScene } from "@/app/components/ParallaxScene";
+import { ParallaxScene } from "@/components/ParallaxScene";
 
 const HOME_PAGE_SCENE_LAYERS: ParallaxSceneLayer[] = [
 	{
@@ -51,8 +49,8 @@ export default function HomePage()
 			<ParallaxScene 
 				layers={ HOME_PAGE_SCENE_LAYERS } 
 				id="#home-scene" 
+				controlType="standard"
 				controlRect="window"
-				controlType="standard" 
 				limitControl={ false }
 			/>
 		</main>

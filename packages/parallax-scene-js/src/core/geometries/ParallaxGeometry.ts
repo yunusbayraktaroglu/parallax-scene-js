@@ -1,6 +1,6 @@
 import { BufferGeometry } from './BufferGeometry';
 import { Float32BufferAttribute } from '../buffers/BufferAttribute';
-import { ParallaxLayer } from '../components/ParallaxScene';
+import type { ParallaxLayer } from '../components/ParallaxScene';
 
 export class ParallaxGeometry extends BufferGeometry
 {

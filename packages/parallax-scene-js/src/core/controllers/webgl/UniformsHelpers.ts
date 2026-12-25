@@ -1,4 +1,4 @@
-import { ShaderUniformData } from "./ProgramHelpers";
+import type { ShaderUniformData } from "./ProgramHelpers";
 
 /**
  * Represents a collection of shader uniforms and their current values.
@@ -6,7 +6,7 @@ import { ShaderUniformData } from "./ProgramHelpers";
  */
 export type Uniforms = {
     [ uniformName: string ]: {
-        value: any;
+        value: unknown;
     };
 };
 
@@ -66,7 +66,7 @@ export class UniformsHelper
 			switch( uniformData.model.type )
 			{
 				case "TEXTURE": {
-					this._setTexture( uniformData, value );
+					this._setTexture( uniformData, value as WebGLTexture );
 					break;
 				};
 				case "ARRAY": {
@@ -76,23 +76,24 @@ export class UniformsHelper
 					switch( uniformData.type )
 					{
 						case gl.FLOAT: {
-							this._setFloat( uniformData, value );
+							this._setFloat( uniformData, value as number );
 							break;
 						}
 						case gl.FLOAT_VEC2: {
-							this._setVec2( uniformData, [ value.x, value.y ] );
+							const { x, y } = value as { x: number; y: number };
+							this._setVec2( uniformData, [ x, y ] );
 							break;
 						}
 						case gl.FLOAT_VEC3: {
-							this._setVec3( uniformData, value );
+							this._setVec3( uniformData, value as number[] );
 							break;
 						}
 						case gl.FLOAT_VEC4: {
-							this._setVec4( uniformData, value );
+							this._setVec4( uniformData, value as number[] );
 							break;
 						}
 						case gl.FLOAT_MAT3: {
-							this._setMat3( uniformData, value );
+							this._setMat3( uniformData, value as number[] );
 							break;
 						}
 						default: {
