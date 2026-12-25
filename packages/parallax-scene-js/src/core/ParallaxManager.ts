@@ -1,9 +1,9 @@
-import { GLController } from './controllers/GLController';
-import { RenderController } from './controllers/RenderController';
-import { ResourceController } from './controllers/ResourceController';
+import type { GLController } from './controllers/GLController';
+import type { RenderController } from './controllers/RenderController';
+import type { ResourceController } from './controllers/ResourceController';
 
-import { BasicAssetLoader } from './loaders/basic/BasicAssetLoader';
-import { AdvancedAssetLoader } from './loaders/advanced/AdvancedAssetLoader';
+import type { BasicAssetLoader } from './loaders/basic/BasicAssetLoader';
+import type { AdvancedAssetLoader } from './loaders/advanced/AdvancedAssetLoader';
 
 import { ParallaxScene, type ParallaxLayer, type ParallaxSceneLayer } from './components/ParallaxScene';
 import { DEFAULT_MATERIAL } from './components/Material';
@@ -93,81 +93,73 @@ export class ParallaxManager
 	 */
 	async initScene( scene: ParallaxSceneOptions, onProgress?: ( percent: number ) => void ): Promise<ParallaxScene>
 	{
-		try {
+		const { id, layers } = scene;
 
-			const { id, layers } = scene;
+		// Check if the scene already exists in the manager
+		if ( this.scenes.has( id ) ){
 
-			// Check if the scene already exists in the manager
-			if ( this.scenes.has( id ) ){
+			console.warn( `ParallaxManager: scene '${ id }' is exist.` );
 
-				console.warn( `ParallaxManager: scene '${ id }' is exist.` );
+			const sceneCache = this.scenes.get( id )!;
+			sceneCache.active = true;
 
-				const sceneCache = this.scenes.get( id )!;
-				sceneCache.active = true;
+			return sceneCache;
 
-				return sceneCache;
-
-			}
-
-			// 1. Download scene assets
-			const images = await this._loadController.loadImagesAsync( layers, onProgress );
-
-			// Merge all images into a single ImageBitmap
-			const { image, data, hash } = await this._resourceController.merge( images, { alpha: true } );
-
-			// Create a WebGL texture from the merged image
-			const mergedImageTexture = this._resourceController.createTexture( hash, image, { premultiplyAlpha: true } );
-
-			// If the ImageBitmap will not be used again, we should release memory
-			// image.close();
-
-			// Register resources in the resource controller
-			this._resourceController.add( `Merged:${ scene.id }`, image );
-
-			for ( const { url, file } of images ){
-				/**
-				 * @todo
-				 * - Close ImageBitmaps to release memory.
-				 * - Provide a method to user to dispose ImageBitmaps.
-				 * 
-				 * file.close(); 
-				 */
-				this._resourceController.add( url, file );				
-			}
-
-			// Build layer data for ParallaxScene construction
-			const finalLayersData: ParallaxLayer[] = layers.map( ( layerOption, index ) => {
-
-				const atlas = data.atlas.find( atlasLayer => atlasLayer.id === layerOption.url );
-
-				if ( ! atlas ) throw new Error( `ParallaxManager: '${ layerOption.url }' texture packing error.` );
-
-				return {
-					id: `${ index }`,
-					image: layerOption.url,
-					settings: layerOption,
-					atlas: atlas,
-					ratio: atlas.w / atlas.h,
-				};
-
-			} );
-
-			const parallaxScene = new ParallaxScene( {
-				id: id,
-				layers: finalLayersData,
-				texture: mergedImageTexture,
-				material: DEFAULT_MATERIAL
-			} );
-
-			this.scenes.set( parallaxScene.id, parallaxScene );
-
-			return parallaxScene;
-
-		} catch( error ){
-
-			throw error;
-		
 		}
+
+		// 1. Download scene assets
+		const images = await this._loadController.loadImagesAsync( layers, onProgress );
+
+		// Merge all images into a single ImageBitmap
+		const { image, data, hash } = await this._resourceController.merge( images, { alpha: true } );
+
+		// Create a WebGL texture from the merged image
+		const mergedImageTexture = this._resourceController.createTexture( hash, image, { premultiplyAlpha: true } );
+
+		// If the ImageBitmap will not be used again, we should release memory
+		// image.close();
+
+		// Register resources in the resource controller
+		this._resourceController.add( `Merged:${ scene.id }`, image );
+
+		for ( const { url, file } of images ){
+			/**
+			 * @todo
+			 * - Close ImageBitmaps to release memory.
+			 * - Provide a method to user to dispose ImageBitmaps.
+			 * 
+			 * file.close(); 
+			 */
+			this._resourceController.add( url, file );				
+		}
+
+		// Build layer data for ParallaxScene construction
+		const finalLayersData: ParallaxLayer[] = layers.map( ( layerOption, index ) => {
+
+			const atlas = data.atlas.find( atlasLayer => atlasLayer.id === layerOption.url );
+
+			if ( ! atlas ) throw new Error( `ParallaxManager: '${ layerOption.url }' texture packing error.` );
+
+			return {
+				id: `${ index }`,
+				image: layerOption.url,
+				settings: layerOption,
+				atlas: atlas,
+				ratio: atlas.w / atlas.h,
+			};
+
+		} );
+
+		const parallaxScene = new ParallaxScene( {
+			id: id,
+			layers: finalLayersData,
+			texture: mergedImageTexture,
+			material: DEFAULT_MATERIAL
+		} );
+
+		this.scenes.set( parallaxScene.id, parallaxScene );
+
+		return parallaxScene;
 	}
 
 	/**

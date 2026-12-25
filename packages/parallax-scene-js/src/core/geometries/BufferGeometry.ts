@@ -1,7 +1,8 @@
-import { BufferAttribute, Uint16BufferAttribute } from '../buffers/BufferAttribute';
-import { InterleavedBufferAttribute } from '../buffers/InterleavedBufferAttribute';
-import { InterleavedBuffer } from '../buffers/InterleavedBuffer';
+import type { BufferAttribute } from '../buffers/BufferAttribute';
+import type { InterleavedBufferAttribute } from '../buffers/InterleavedBufferAttribute';
+import type { InterleavedBuffer } from '../buffers/InterleavedBuffer';
 
+import { Uint16BufferAttribute } from '../buffers/BufferAttribute';
 import { Matrix3 } from '../math/Matrix3';
 
 const _m1 = new Matrix3();
@@ -17,7 +18,7 @@ type NewAttributes = {
 	 */
 	interleaved: Record<string, InterleavedBufferAttribute>;
 	standard: Record<string, BufferAttribute>;
-	instanced: Record<string, any>;
+	instanced: Record<string, unknown>;
 };
 
 /**

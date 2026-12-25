@@ -1,4 +1,4 @@
-import { type ImageDownloadResult } from "../../controllers/ResourceController";
+import type { ImageDownloadResult } from "../../controllers/ResourceController";
 import { BasicBitmapLoader } from "./BasicBitmapLoader";
 
 /**
@@ -32,35 +32,27 @@ export class BasicAssetLoader
 	 */
 	async loadImagesAsync( images: images[], onProgress?: ( percent: number ) => void ): Promise<ImageDownloadResult[]>
 	{
-		try {
+		const itemsTotal = images.length;
+		let itemsLoaded = 0;
 
-			let itemsTotal = images.length;
-			let itemsLoaded = 0;
-
-			// Create async download tasks for each image
-			const layerPromises = images.map( async ( image ) => 
-			{
-				return this._imageLoader.loadAsync( image.url, ( url: string ) => {
-					// In every scenario onProgress() going to executed by BasicBitmapLoader
-					// It might be success or failure
-					itemsLoaded++;
-					onProgress?.( ( itemsLoaded / itemsTotal ) * 100 );
-				} )
-				.then( imageBitmap => {
-					return { url: image.url, file: imageBitmap }; 
-				} )
-				.catch( error => {
-					throw error;
-				} );
+		// Create async download tasks for each image
+		const layerPromises = images.map( async ( image ) => 
+		{
+			return this._imageLoader.loadAsync( image.url, ( url: string ) => {
+				// In every scenario onProgress() going to executed by BasicBitmapLoader
+				// It might be success or failure
+				itemsLoaded++;
+				onProgress?.( ( itemsLoaded / itemsTotal ) * 100 );
+			} )
+			.then( imageBitmap => {
+				return { url: image.url, file: imageBitmap }; 
+			} )
+			.catch( error => {
+				throw error;
 			} );
+		} );
 
-			// Promise.all will forces all promises to resolved 
-			return await Promise.all( layerPromises );
-
-		} catch( error ){
-
-			throw error;
-
-		}
+		// Promise.all will forces all promises to resolved 
+		return await Promise.all( layerPromises );
 	}
 }

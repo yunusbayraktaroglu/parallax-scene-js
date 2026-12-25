@@ -1,8 +1,25 @@
-import { Loader, FileOption, AdvancedOnProgress, OnError } from '../core/Loader';
+import type { FileOption, AdvancedOnProgress, OnError } from '../core/Loader';
+
+import { Loader } from '../core/Loader';
 import { HttpError } from '../core/LoaderUtils';
 import { Cache } from '../core/Cache';
 
-export type FileOnLoad = ( data: string | ArrayBuffer | Blob | ImageBitmap ) => void;
+export type FileData =
+    | string
+    | ArrayBuffer
+    | Blob
+    | ImageBitmap
+    | JSONValue;
+
+export type JSONValue =
+    | null
+    | boolean
+    | number
+    | string
+    | JSONValue[]
+    | { [ key: string ]: JSONValue };
+
+export type FileOnLoad = ( data: FileData ) => void;
 
 interface LoadCallback{
 	onLoad?: FileOnLoad;
@@ -25,7 +42,7 @@ const loading: Record<string, LoadCallback[]> = {};
  * @see https://github.com/mrdoob/three.js/blob/master/src/loaders/FileLoader.js
  * @see https://github.com/DefinitelyTyped/DefinitelyTyped/blob/master/types/three/src/loaders/FileLoader.d.ts
  */
-export class FileLoader extends Loader<string | ArrayBuffer | Blob | ImageBitmap>
+export class FileLoader extends Loader<FileData>
 {
 	/**
 	 * The expected mime type. Valid values can be found
@@ -48,27 +65,15 @@ export class FileLoader extends Loader<string | ArrayBuffer | Blob | ImageBitmap
 	 */
 	load( file: FileOption, onLoad?: FileOnLoad, onProgress?: AdvancedOnProgress, onError?: OnError )
 	{
-		let url: any = false;
-		let sizeInBytes: any = false;
+		let url = typeof file === 'string' ? file : file.url;
+		const sizeInBytes = typeof file === 'string' ? undefined : file.sizeInBytes;
 
-		// Download by manifest
-		if ( typeof file !== 'string' ){
-			url = file.url;
-			sizeInBytes = file.sizeInBytes;
-			//console.log( "Downloading by manifest" );
+		if ( this.path !== undefined ){
+			url = this.path + url;
 		}
 
-		// File is a string as asset URL
-		if ( ! sizeInBytes ){
-			url = file;
-			//console.log( "Downloading by Content-Length header" );
-		}
+		const cached = Cache.get<FileData>( `file:${ url }` );
 
-		if ( this.path !== undefined ) url = this.path + url;
-
-		const cached = Cache.get( `file:${ url }` );
-
-		// Check if request is already loaded
 		if ( cached !== undefined ){
 			setTimeout( () => onLoad?.( cached ), 0 );
 			return cached;

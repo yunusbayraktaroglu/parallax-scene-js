@@ -1,5 +1,4 @@
 import { BufferAttribute } from "../buffers/BufferAttribute";
-import { InterleavedBufferAttribute } from "../buffers/InterleavedBufferAttribute";
 import { BufferGeometry } from "../geometries/BufferGeometry";
 
 /**

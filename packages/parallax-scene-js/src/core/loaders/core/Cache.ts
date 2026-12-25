@@ -1,5 +1,5 @@
- // Can be narrowed if needed
-type CacheFile = any;
+// Can be narrowed if needed
+type CacheFile = unknown;
 
 export const Cache = {
 	/**
@@ -25,10 +25,10 @@ export const Cache = {
 	/**
 	 * Gets the cached value for the given key.
 	 */
-	get( key: string ): CacheFile | undefined
+	get<T = CacheFile>( key: string ): T | undefined
 	{
-		if ( ! this.enabled ) return;
-		return this.files[ key ];
+		if ( ! this.enabled ) return undefined;
+		return this.files[ key ] as T | undefined;
 	},
 
 	/**

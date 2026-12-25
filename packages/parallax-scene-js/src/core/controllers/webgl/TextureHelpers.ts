@@ -11,14 +11,15 @@ type TexImageSource = HTMLImageElement | HTMLVideoElement | HTMLCanvasElement | 
 /**
  * A function that returns a texture source.
  */
-type TextureFunc = ( gl: ParallaxRenderingContext, options: TextureOptions ) => string | string[] | TexImageSource | TexImageSource[] | ArrayBufferView | ArrayBufferView[];
+type TextureFunc = ( gl: ParallaxRenderingContext, options: TextureOptions ) => 
+	| string | string[] | TexImageSource | TexImageSource[] | ArrayBufferView | ArrayBufferView[];
 
 const GL_TEXTURE_2D = 0x0DE1;
-const GL_TEXTURE_CUBE_MAP = 0x8513;
+// const GL_TEXTURE_CUBE_MAP = 0x8513;
 const GL_LINEAR = 0x2601;
 const GL_NEAREST_MIPMAP_LINEAR = 0x2702;
 const GL_RGBA = 0x1908;
-const GL_RGB = 0x1907;
+// const GL_RGB = 0x1907;
 const GL_UNSIGNED_BYTE = 0x1401;
 const GL_REPEAT = 0x2901;
 

@@ -1,6 +1,5 @@
-import { Uniforms } from '../controllers/webgl/UniformsHelpers';
-import { ProgramInfo } from '../controllers/webgl/ProgramHelpers';
-import { GLOBAL_UNIFORMS } from '../controllers/RenderController';
+import type { Uniforms } from '../controllers/webgl/UniformsHelpers';
+import type { ProgramInfo } from '../controllers/webgl/ProgramHelpers';
 
 /**
  * Defines basic shading configuration for a material.

@@ -4,12 +4,12 @@ import { ParallaxManager, type ParallaxManagerDeps, type ParallaxSceneOptions } 
 // We mock all imported modules.
 
 import { GLController } from '../src/core/controllers/GLController';
-import { RenderController, GLOBAL_UNIFORMS } from '../src/core/controllers/RenderController';
+import { RenderController } from '../src/core/controllers/RenderController';
 import { ResourceController } from '../src/core/controllers/ResourceController';
 import { AdvancedAssetLoader } from '../src/core/loaders/advanced/AdvancedAssetLoader';
 import { ParallaxScene } from '../src/core/components/ParallaxScene';
 import { DEFAULT_MATERIAL } from '../src/core/components/Material';
-import { MergeResult } from '../src/core/packers/BaseTexturePacker';
+import type { MergeResult } from '../src/core/packers/BaseTexturePacker';
 
 jest.mock( '../src/core/controllers/GLController', () => ( {
 	GLController: jest.fn().mockImplementation( () => {

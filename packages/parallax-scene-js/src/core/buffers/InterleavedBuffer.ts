@@ -1,4 +1,4 @@
-import { Usage, StaticDrawUsage } from "./constants";
+import { type Usage, StaticDrawUsage } from "./constants";
 
 /**
  * "Interleaved" means that multiple attributes, possibly of different types,

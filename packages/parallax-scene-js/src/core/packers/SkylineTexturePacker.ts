@@ -1,4 +1,5 @@
-import { BaseTexturePacker, ImageSource, PackResult, AtlasResult } from "./BaseTexturePacker";
+import type { ImageSource, PackResult, AtlasResult } from "./BaseTexturePacker";
+import { BaseTexturePacker } from "./BaseTexturePacker";
 
 /**
  * Represents a point (vertex) in the skyline.

@@ -1,5 +1,5 @@
-import { BufferAttribute } from "../../buffers/BufferAttribute";
-import { InterleavedBuffer } from "../../buffers/InterleavedBuffer";
+import type { BufferAttribute } from "../../buffers/BufferAttribute";
+import type { InterleavedBuffer } from "../../buffers/InterleavedBuffer";
 
 /**
  * Geometry rendering attribute types

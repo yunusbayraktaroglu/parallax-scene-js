@@ -82,7 +82,7 @@ export abstract class Loader<TData = unknown>
 	 * The request header used in HTTP request.
 	 * @see https://developer.mozilla.org/en-US/docs/Glossary/Request_header
 	 */
-	requestHeader: { [ header: string ]: any } = {};
+	requestHeader: Record<string, string> = {};
 
 	/**
 	 * Used for aborting requests.
@@ -178,7 +178,7 @@ export abstract class Loader<TData = unknown>
 	 * 
 	 * @see https://developer.mozilla.org/en-US/docs/Glossary/Request_header
 	 */
-	setRequestHeader( requestHeader: { [ header: string ]: string } ): this
+	setRequestHeader( requestHeader: Record<string, string> ): this
 	{
 		this.requestHeader = requestHeader;
 		return this;

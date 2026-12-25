@@ -1,7 +1,7 @@
-import { type ShaderAttributeData } from "./ProgramHelpers";
-import { type BufferStorage } from "./BufferHelpers";
-import { BufferAttribute } from "../../buffers/BufferAttribute";
-import { InterleavedBufferAttribute } from "../../buffers/InterleavedBufferAttribute";
+import type { ShaderAttributeData } from "./ProgramHelpers";
+import type { BufferStorage } from "./BufferHelpers";
+import type { BufferAttribute } from "../../buffers/BufferAttribute";
+import type { InterleavedBufferAttribute } from "../../buffers/InterleavedBufferAttribute";
 
 /**
  * Utility class for managing and binding WebGL vertex attributes and index buffers.
