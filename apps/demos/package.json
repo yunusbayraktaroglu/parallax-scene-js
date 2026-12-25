@@ -12,21 +12,22 @@
 	},
 	"dependencies": {
 		"@juggle/resize-observer": "^3.4.0",
-		"@pronotron/io": "^1.0.1",
+		"@pronotron/io": "^1.0.5",
 		"@pronotron/parallax-scene-js": "*",
-		"@pronotron/pointer": "^1.0.0",
-		"@pronotron/utils": "^1.0.0",
-		"next": "^16.0.3",
-		"react": "^19.2.0",
-		"react-dom": "^19.2.0"
+		"@pronotron/pointer": "^2.0.0",
+		"@pronotron/utils": "^1.1.2",
+		"next": "^16.5.3",
+		"react": "19.3.1",
+		"react-dom": "19.3.1",
+		"zustand": "^5.1.1"
 	},
 	"devDependencies": {
 		"@pronotron/config-eslint": "*",
 		"@pronotron/config-ts": "*",
-		"@types/react": "19.2.2",
-		"@types/react-dom": "19.2.2",
-		"@tailwindcss/postcss": "^4.1.17",
-		"tailwindcss": "^4.1.17",
-		"postcss": "^8.5.6"
+		"@tailwindcss/postcss": "^4.3.5",
+		"@types/react": "^19.3.3",
+		"@types/react-dom": "^19.3.0",
+		"postcss": "^8.5.35",
+		"tailwindcss": "^4.3.5"
 	}
 }

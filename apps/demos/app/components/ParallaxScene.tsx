@@ -3,9 +3,10 @@
 import { useRef, useEffect, useMemo } from "react";
 import { ParallaxScene as PType, type ParallaxSceneOptions } from "@pronotron/parallax-scene-js";
 
-import { usePointerDataContext } from "@/app/providers/PointerDataProvider";
-import { usePointerContext } from "@/app/providers/PointerProvider";
-import { useParallaxScene } from "@/app/hooks/useParallaxScene";
+import { GLOBAL_UNIFORMS, GLOBAL_POINTER_CONTROLLER } from "../globals";
+
+import { useParallaxScene } from "@/hooks/useParallaxScene";
+import { POINTER_OUTPUT, subscribePointerFrame } from "@/hooks/useUpdatePointer";
 
 import { LoadingBar } from "./LoadingBar";
 
@@ -18,7 +19,7 @@ export type ParallaxSceneProps = ParallaxSceneOptions & {
      * Best for: Mouse usage, UI sliders, and precise controls.
      * Note: On touch devices, tapping different spots causes values to "jump" instantly.
      *
-     * - `glide`: Movement is calculated as a delta from the initial pointer-down position.
+     * - `glide`: Movement is calculated as a delta from the initial pointer-(over|down) position.
      * The center point is dynamic (wherever the user starts touching).
      * Best for: Touch devices, virtual joysticks, and camera look controls.
      * Note: Highly dependent on sensitivity; extreme movements may be required to reach full values.
@@ -40,7 +41,22 @@ export type ParallaxSceneProps = ParallaxSceneOptions & {
 	limitControl?: boolean;
 };
 
-export function ParallaxScene({ id, layers, controlType = 'standard', controlRect = 'self', limitControl = true }: ParallaxSceneProps )
+export type SceneRect = {
+    left: number;
+    top: number;
+    bottom: number;
+    width: number;
+    height: number;
+};
+
+type ScenePointerProps = {
+	scene: PType;
+	sceneRect: SceneRect;
+	sceneRef: React.RefObject<HTMLDivElement>;
+	limitControl: boolean;
+};
+
+export function ParallaxScene( { id, layers, controlType = 'standard', controlRect = 'self', limitControl = true }: ParallaxSceneProps )
 {
 	const sceneRef = useRef<HTMLDivElement>( null ! );
 	
@@ -48,7 +64,9 @@ export function ParallaxScene({ id, layers, controlType = 'standard', controlRec
 
 	const pointer = useMemo( () => {
 
-		if ( ! scene || ! sceneRect ) return null;
+		if ( ! scene || ! sceneRect ){
+			return null;
+		}
 
 		const pointerProps = { scene, sceneRect, sceneRef, limitControl } as const;
 
@@ -71,80 +89,76 @@ export function ParallaxScene({ id, layers, controlType = 'standard', controlRec
 	);
 }
 
-export type SceneRect = {
-    left: number;
-    top: number;
-    bottom: number;
-    width: number;
-    height: number;
-};
 
-type ScenePointerProps = {
-	scene: PType;
-	sceneRect: SceneRect;
-	sceneRef: React.RefObject<HTMLDivElement>;
-	limitControl: boolean;
-};
-
-function SceneStandardPointer({ scene, sceneRect, sceneRef, limitControl }: ScenePointerProps )
+function SceneStandardPointer( { scene, sceneRect, sceneRef, limitControl }: ScenePointerProps )
 {
-	const { pointerPosition } = usePointerDataContext();
-	const { pointerController } = usePointerContext();
-
-	// Initial scene pointer position
+	/**
+	 * Maintains an independent eased pointer position for this scene.
+	 *
+	 * Easing pauses while another scene is active, preserving the previous
+	 * position and preventing snapping when this scene becomes active again.
+	 */
 	const sceneEasedPointerRef = useRef( scene.pointer );
 
-	/**
-	 * Ease pointer invidually by ParallaxScene.pointer, helps to avoid jittery pointer controls
-	 * Pointer starts at { x: 0.5, y: 0.5 }
-	 */
+	const { left, top, width, height } = sceneRect;
+
 	useEffect( () => {
 
-		// @ts-expect-error - _test
-		if ( limitControl && sceneRef.current !== pointerController._test ) return;
- 
-		let normalizedX = ( pointerPosition.x - sceneRect.left ) / sceneRect.width
-		let normalizedY = ( pointerPosition.y - sceneRect.top ) / sceneRect.height;
+		const unsubscribe = subscribePointerFrame( () => {
 
-		sceneEasedPointerRef.current.x += ( normalizedX - scene.pointer.x ) * 0.1;
-		sceneEasedPointerRef.current.y += ( normalizedY - scene.pointer.y ) * 0.1;
+			const currentTarget = GLOBAL_POINTER_CONTROLLER.getPointerTarget();
 
-		sceneEasedPointerRef.current.x = Math.min( Math.max( sceneEasedPointerRef.current.x, 0 ), 1 );
-		sceneEasedPointerRef.current.y = Math.min( Math.max( sceneEasedPointerRef.current.y, 0 ), 1 );
+			// Preserve the scene's easing state while inactive.
+			if ( limitControl && sceneRef.current !== currentTarget ) return;
 
-		//scene.setPointer( sceneEasedPointerRef.current.x, sceneEasedPointerRef.current.y );
+			const pointer = POINTER_OUTPUT.pointer;
+			const easedPointer = sceneEasedPointerRef.current;
 
-	}, [ sceneRect, pointerPosition ] );
+			// Convert screen coordinates into scene-local normalized coordinates.
+			const targetX = Math.min( Math.max( ( pointer.x - left ) / width, 0 ), 1 );
+			const targetY = Math.min( Math.max( ( pointer.y - top ) / height, 0 ), 1 );
+
+			// Nothing to interpolate when the pointer has already settled.
+			if ( targetX === easedPointer.x && targetY === easedPointer.y ) return;
+
+			const ease = POINTER_OUTPUT.frameEasingFactor;
+
+			easedPointer.x += ( targetX - easedPointer.x ) * ease;
+			easedPointer.y += ( targetY - easedPointer.y ) * ease;
+
+		} );
+
+		return unsubscribe;
+
+	}, [ scene, sceneRect, sceneRef, limitControl ] );
 
 	return null;
 }
 
-
-
-function SceneGlidePointer({ scene, sceneRect, sceneRef, limitControl }: ScenePointerProps )
+function SceneGlidePointer( { scene, sceneRef, limitControl }: ScenePointerProps )
 {
-	const { pointerDeltaAdditive, pointerPosition } = usePointerDataContext();
-	const { pointerController } = usePointerContext();
-
-	/**
-	 * Add pointer delta to scene.pointer.
-	 */
 	useEffect( () => {
 
-		// @ts-expect-error - _test
-		if ( limitControl && sceneRef.current !== pointerController._test ) return;
+		const unsubscribe = subscribePointerFrame( () => {
 
-		let { x, y } = scene.pointer;
+			const currentTarget = GLOBAL_POINTER_CONTROLLER.getPointerTarget();
 
-		x += pointerDeltaAdditive.x * 0.0001;
-		y += pointerDeltaAdditive.y * 0.0001;
-		
-		x = Math.min( Math.max( x, 0 ), 1 );
-		y = Math.min( Math.max( y, 0 ), 1 );
+			if ( limitControl && sceneRef.current !== currentTarget ) return;
 
-		scene.setPointer( x, y );
+			const additive = POINTER_OUTPUT.additivePointerDeltaRemaining;
+			const current = scene.pointer;
 
-	}, [ sceneRect, pointerPosition ] );
+			// Apply the remaining eased additive movement
+			const x = Math.min( Math.max( current.x + additive.x * 0.0001, 0 ), 1 );
+			const y = Math.min( Math.max( current.y + additive.y * 0.0001, 0 ), 1 );
+
+			scene.setPointer( x, y );
+
+		} );
+
+		return unsubscribe;
+
+	}, [ scene, sceneRef, limitControl ] );
 
 	return null;
 }

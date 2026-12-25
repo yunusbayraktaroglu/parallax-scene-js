@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useParallaxDebugProviderContext } from "@/app/providers/ParallaxDebugProvider";
+import { useParallaxDebugProviderContext } from "@/providers/ParallaxDebugProvider";
 import { Expandable } from "./Expandable";
 
 export function ParallaxScenesDebug()

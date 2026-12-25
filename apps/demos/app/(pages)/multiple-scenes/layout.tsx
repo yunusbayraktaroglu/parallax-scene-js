@@ -5,7 +5,7 @@ export const metadata: Metadata = {
 	description: "Demo setup for Parallax Scene JS. Multiple scenes in one WebGL context",
 };
 
-export default function Layout({ children }: Readonly<{ children: React.ReactNode }> )
+export default function Layout( { children }: Readonly<{ children: React.ReactNode }> )
 {
 	return children;
 }
